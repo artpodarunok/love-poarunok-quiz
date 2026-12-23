@@ -10,3 +10,12 @@ const panel=await readFile(new URL('dist/leads/index.html',root),'utf8');
 assert.match(panel,/noindex/);
 assert.doesNotMatch(panel+await readFile(new URL('dist/leads/leads.js',root),'utf8'),/postgres(?:ql)?:\/\/|ADMIN_TOKEN=/i);
 console.log('Verified static pages and API source, Ukrainian locale, private admin noindex, no credentials in client.');
+
+const thanks=await readFile(new URL('dist/thank-you/index.html',root),'utf8');
+for(const publicPage of [html,thanks]){
+ assert.equal((publicPage.match(/GTM-TL99Q234/g)||[]).length,1);
+ assert.match(publicPage,/event: 'gtm.js'/);
+ assert.match(publicPage,/ad_user_data: 'denied'/);
+}
+assert.doesNotMatch(panel,/googletagmanager|GTM-TL99Q234/i);
+console.log('Verified GTM on quiz and thank-you only, with restricted default consent.');
