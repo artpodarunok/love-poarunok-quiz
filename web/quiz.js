@@ -54,10 +54,10 @@
   const details = {name:'',phone:'',contactMethod:'viber'};
   let step=0, busy=false, requestId = null;
   const makeRequestId = () => globalThis.crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(Number(c)^globalThis.crypto.getRandomValues(new Uint8Array(1))[0]&15>>Number(c)/4).toString(16));
-  function heading(title,subtitle){
+  function heading(title,subtitle,questionCue=false){
     const h=document.createElement('h2'); h.className='step-heading';h.id='step-heading';h.tabIndex=-1;h.textContent=title;
     content.append(h);
-    const p=document.createElement('p');p.className='step-subtitle';p.textContent=subtitle;content.append(p);
+    const p=document.createElement('p');p.className='step-subtitle'+(questionCue?' question-cue':'');p.textContent=subtitle;content.append(p);
   }
   function render(focus=false) {
     content.replaceChildren();
@@ -69,7 +69,7 @@
     hint.textContent=step===3?'Ваші відповіді враховані':'Оберіть один варіант';
     if(step===3){ renderForm(); } else {
       const question=questions[step];
-      heading(question.title,question.subtitle);
+      heading(question.title,question.subtitle,true);
       const list=document.createElement('div');list.className='answers';
       for (const [value,label,desc,icon] of question.options){
         const button=document.createElement('button');button.className='option';button.type='button';
