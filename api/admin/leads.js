@@ -1,11 +1,12 @@
 import { RequestError, isAdminAuthorized, jsonResponse, methodNotAllowed } from '../../lib/leads.js';
 import { createPersistence } from '../../lib/persistence.js';
+import { sessionAuthorized } from '../../lib/admin-session.js';
 
 export function createAdminHandler({ persistence = createPersistence(), env = process.env } = {}) {
   return async function handler(req, res) {
     if (req.method !== 'GET') return methodNotAllowed(res, 'GET');
-    // No query or cookie token: credentials stay in the Authorization header.
-    if (!isAdminAuthorized(req.headers?.authorization, env.ADMIN_TOKEN)) {
+    // The owner may use the original bearer credential or a server-signed, HttpOnly session.
+    if (!isAdminAuthorized(req.headers?.authorization, env.ADMIN_TOKEN) && !sessionAuthorized(req.headers?.cookie, env.ADMIN_TOKEN)) {
       res.setHeader('WWW-Authenticate', 'Bearer realm="Podarunok quiz leads"');
       return jsonResponse(res, 401, { ok: false, error: 'unauthorized' });
     }
