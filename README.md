@@ -1,3 +1,22 @@
-# Art Podarunok — quiz
+# Art Podarunok — квіз замовлення картини з фото
 
-Standalone quiz for choosing custom photo paintings. Deployment instructions will be included with the complete application. No customer records or secrets belong in this repository.
+Окремий адаптивний квіз українською: три запитання, рекомендація, ім’я, телефон та спосіб зв’язку (Viber, Telegram або дзвінок). Після підтвердженого збереження заявки відкривається /thank-you. Окремі сторінки /privacy та /leads. Зображення ілюстративне.
+
+## Перевірка локально
+Node.js 24.x:
+```sh
+npm ci
+npm test
+npm run build
+npm run check:dist
+```
+Статичні файли виходять у dist; Vercel обслуговує api/ як Node.js functions.
+
+## Vercel
+1. Імпортувати цей репозиторій як новий проєкт. Root Directory — корінь, Framework — Other, Node — 24.x. Конфігурація вже в vercel.json.
+2. Створити окрему PostgreSQL базу (наприклад Neon); не використовуйте базу SolarHub. Виконати migrations/001_podarunok_quiz_leads.sql один раз.
+3. У Vercel Settings → Environment Variables додати серверні DATABASE_URL та ADMIN_TOKEN (довгий випадковий секрет, наприклад результат openssl rand -hex 32). Не додавайте значення в Git чи до клієнтського коду.
+4. Розгорнути Production заново. Відкрити квіз, виконати тест із власним тестовим номером, перевірити перенаправлення на /thank-you та запис на /leads. Для /leads використовується ADMIN_TOKEN; секрет не передається в URL.
+5. Перед рекламним запуском перевірити мобільний квіз і фактичну доставку заявок, контактні відомості та правила обробки даних, відповідність умовам хостингу. Аналітика й рекламні теги спеціально не встановлені.
+
+Без налаштованої бази збереження повертає 503, а форма показує помилку; не показує фальшиву успішну заявку. Доступ до API заявок захищений токеном. Серверні тести використовують імітацію сховища, а не виробничу базу. Жодні ключі, клієнтські дані, або зовнішні повідомлення не включені до репозиторію. Додаткові подробиці: lib/BACKEND.md.
