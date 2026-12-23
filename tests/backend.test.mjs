@@ -62,7 +62,8 @@ test('all enumerated choices accepted', async () => {
   for (const choices of [
     {product:'photo_canvas',occur:'partner',p:'price',c:'viber'},
     {product:'help_choose',occur:'pet',p:'deadline',c:'phone'},
-    {product:'paint_by_numbers',occur:'self',p:'photo',c:'telegram'}
+    {product:'paint_by_numbers',occur:'self',p:'photo',c:'telegram'},
+    {product:'paint_by_numbers',occur:'friends',p:'quality',c:'viber'}
   ]) {
     const r = await call(h,{body:{...input,product:choices.product,occasion:choices.occur,priority:choices.p,contactMethod:choices.c,
       requestId: crypto.randomUUID()}});
