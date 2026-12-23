@@ -4,7 +4,7 @@ The Vercel Node functions are independent of SolarHub and of the existing two pi
 
 ## Deployment
 - Node 20+ (Node 24 tested locally), module package type and runtime dependency `@neondatabase/serverless`.
-- Set `DATABASE_URL` to a separate production PostgreSQL database connection string. Apply `migrations/001_podarunok_quiz_leads.sql` to that database once. The schema is isolated by table name and migration does not remove or alter existing records. Avoid using another product's database.
+- Set `PODARUNOK_DATABASE_URL` (Vercel integration prefix) or `DATABASE_URL` to a separate production PostgreSQL database connection string. Apply `migrations/001_podarunok_quiz_leads.sql` to that database once. The schema is isolated by table name and migration does not remove or alter existing records. Avoid using another product's database.
 - Set a random, server-only `ADMIN_TOKEN` of at least 32 bytes; never store these values in the repository, Vercel client-visible variables, local storage, or frontend bundles.
 - Keep `/api/*` handled by Vercel functions, not a SPA rewrite. No automatic migration or notification side effects.
 - Successful storage has not been verified on a live database by local mock tests.
