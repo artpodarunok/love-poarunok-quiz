@@ -9,5 +9,13 @@ const r=await fetch('/api/admin/leads',{credentials:'same-origin',cache:'no-stor
 async function run(action){if(busy)return;busy=true;try{await action()}catch(err){lock();status.textContent=err.message||'Помилка з’єднання.'}finally{busy=false}}
 form.addEventListener('submit',e=>{e.preventDefault();run(async()=>{const field=document.querySelector('#token');const token=field.value;field.value='';status.textContent='Перевіряємо доступ…';const r=await fetch('/api/admin/session',{method:'POST',headers:{Authorization:'Bearer '+token},credentials:'same-origin',cache:'no-store'});if(r.status===401)throw new Error('Невірний ключ доступу.');if(!r.ok)throw new Error('Не вдалося увійти.');await load()})});
 document.querySelector('#refresh').addEventListener('click',()=>run(load));
+document.querySelector('#telegram-test').addEventListener('click',()=>run(async()=>{
+  status.textContent='Перевіряємо Telegram…';
+  const r=await fetch('/api/admin/telegram-test',{method:'POST',credentials:'same-origin',cache:'no-store'});
+  const p=await r.json().catch(()=>({}));
+  if(r.status===401){lock();status.textContent='Увійдіть повторно.';return}
+  if(!r.ok){status.textContent=p.error==='telegram_recipient_mismatch'?'Telegram: отримувач не збігається з особистим чатом власника.':p.error==='telegram_not_configured'?'Telegram: ще не налаштовано серверні змінні.':'Telegram: тест не доставлено. Перевірте налаштування бота.';return}
+  status.textContent='Тест надіслано від @'+String(p.botUsername||'')+(p.enabled?' — сповіщення увімкнено.':' — сповіщення ще не увімкнено.');
+}));
 document.querySelector('#logout').addEventListener('click',()=>run(async()=>{const r=await fetch('/api/admin/session',{method:'DELETE',credentials:'same-origin',cache:'no-store'});if(!r.ok)throw new Error('Не вдалося завершити сеанс.');lock();status.textContent='Ви вийшли з кабінету.'}));
 run(load);
